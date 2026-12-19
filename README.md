@@ -1,75 +1,40 @@
-# discount_calculator
+# Discount Calculator
 
-from abc import ABC, abstractmethod
+A Python project that compares discount strategies and returns the lowest applicable price for a product and customer tier.
 
-class Product:
-    def __init__(self, name, price):
-        self.name = name
-        self.price = price
+## Features
+- Represent products with a name and price.
+- Define a common abstract interface for discount strategies.
+- Implement percentage, fixed-amount, and premium-user discounts.
+- Check whether each strategy is applicable.
+- Calculate the lowest price among the original price and eligible discounts.
 
-    def __str__(self):
-        return f'{self.name} - ${self.price:.2f}'
+## Concepts demonstrated
+- Abstract base classes (ABC and @abstractmethod)
+- Inheritance and polymorphism
+- Separate strategy classes for discount rules
+- Lists and iteration
+- A DiscountEngine that compares calculated prices
+- A main-entry-point guard
 
-class DiscountStrategy(ABC):
-    @abstractmethod
-    def is_applicable(self, product, user_tier):
-        pass
+## Requirements
+- Python 3.8 or later
+- No third-party packages
 
-    @abstractmethod
-    def apply_discount(self, product):
-        pass
+## Run
+```bash
+python discount_calculator.py
+```
 
-class PercentageDiscount(DiscountStrategy):
-    def __init__(self, percent):
-        self.percent = percent
+## Example
+The included demonstration uses a $50.00 product and a Premium customer. The engine evaluates the configured strategies and prints the lowest eligible price.
 
-    def is_applicable(self, product, user_tier):
-        return self.percent <= 70
+## Project structure
+```text
+discount_calculator/
+├── discount_calculator.py
+└── README.md
+```
 
-    def apply_discount(self, product):
-        return product.price * (1 - self.percent / 100)
-
-class FixedAmountDiscount(DiscountStrategy):
-    def __init__(self, amount):
-        self.amount = amount
-
-    def is_applicable(self, product, user_tier):
-        return product.price * 0.9 > self.amount
-
-    def apply_discount(self, product):
-        return product.price - self.amount
-
-class PremiumUserDiscount(DiscountStrategy):
-    def is_applicable(self, product, user_tier):
-        return user_tier.lower() == 'premium'
-
-    def apply_discount(self, product):
-        return product.price * 0.8
-
-class DiscountEngine:
-    def __init__(self, strategies):
-        self.strategies = strategies
-
-    def calculate_best_price(self, product, user_tier):
-        prices = [product.price]
-
-        for strategy in self.strategies:
-            if strategy.is_applicable(product, user_tier):
-                discounted = strategy.apply_discount(product)
-                prices.append(discounted)
-        return min(prices)
-
-if __name__ == '__main__':
-    product = Product('Wireless Mouse', 50.0)
-    user_tier = 'Premium'
-
-    strategies = [
-        PercentageDiscount(10),
-        FixedAmountDiscount(5),
-        PremiumUserDiscount()
-    ]
-
-    engine = DiscountEngine(strategies)
-    best_price = engine.calculate_best_price(product, user_tier)
-
-print(f"Best price for {product.name} for {user_tier} user: ${best_price:.2f}")    
+## Scope and assumptions
+This is a learning implementation, not a production pricing system. The discount eligibility rules are intentionally simple and are defined in each strategy class.
